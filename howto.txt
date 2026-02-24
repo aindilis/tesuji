@@ -1,0 +1,36 @@
+To run the examples with an SGF file, follow these steps:
+
+1. Load the SGF file and analyze the final position:
+
+```prolog
+?- load_sgf('<FILENAME>.sgf').
+?- analyze_position.
+```
+
+This will load the SGF file, set up the final position on the board, and analyze the current position, printing out any tactical concepts found.
+
+2. Load the SGF file and analyze a specific move number:
+
+```pr('<FILENAME>.sgf', 50).
+?- analyze_position.
+```
+
+This will load the SGF file and set up the position at move 50, then analyze that position.
+
+3. Use the other exported predicates to interact with the board and game state:
+
+```prolog
+?- init_board(9).
+?- make_move(black, 4, 4).
+?- print_board.
+?- print_groups.
+?- print_liberties.
+```
+
+This demonstrates initializing a 9x9 board, making a move, and printing the board state along with group and liberty information.
+
+The key steps are:
+
+1. Load the SGF file using `load_sgf/1` or `load_sgf/2`.
+2. Analyze the position using `analyze_position/0`, `analyze_position/1`, or `analyze_position/2`.
+3. Use other exported predicates like `init_board/0`, `make_move/3`, `print_board/0`, etc. to interact with the board and game state.

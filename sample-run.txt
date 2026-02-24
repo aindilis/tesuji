@@ -1,0 +1,448 @@
+% TESUJI Sample Run - Demonstration of System Usage
+% This file shows typical interaction patterns with the TESUJI Go analysis system
+
+% ============================================================
+% BASIC SETUP AND BOARD OPERATIONS
+% ============================================================
+
+% Start by loading the TESUJI module
+?- use_module('src/tesuji').
+% TESUGI v0.1.0 loaded.
+% Type tesuji_help. for usage information.
+true.
+
+% Get help information
+?- tesuji_help.
+% === TESUGI ===
+% Theorem-Encoded Strategic Understanding via Judicious Inference
+% 
+% Quick Start:
+%   init_board.           % Initialize empty 19x19 board
+%   init_board(9).        % Initialize 9x9 board
+%   print_board.          % Display the board
+% 
+% Playing moves:
+%   make_move(black, 4, 4).   % Play black at D4
+%   place_stone(white, 3, 3). % Place white at C3 (no captures)
+% 
+% Loading SGF:
+%   load_sgf('game.sgf').      % Load SGF to final position
+%   load_sgf('game.sgf', 50).  % Load SGF to move 50
+% 
+% Analysis:
+%   analyze_position.          % Analyze current position
+%   find_concepts(C).          % Find all tactical concepts
+%   print_groups.              % Show all groups and liberties
+% 
+% Concepts recognized:
+%   atari, double_atari, cutting_point, eye, false_eye,
+%   tigers_mouth, bamboo_joint, ladder, net, snapback, sente
+true.
+
+% ============================================================
+% EXAMPLE 1: SIMPLE ATARI SITUATION
+% ============================================================
+
+% Initialize a 9x9 board for quick examples
+?- init_board(9).
+true.
+
+% Create an atari situation - surround a black stone
+?- place_stone(black, 5, 5).
+true.
+
+?- place_stone(white, 5, 6).
+true.
+
+?- place_stone(white, 5, 4).
+true.
+
+?- place_stone(white, 4, 5).
+true.
+
+% Display the board
+?- print_board.
+% 
+%     A B C D E F G H J
+%  9  . . . . . . . . . 9
+%  8  . . . . . . . . . 8
+%  7  . . . . . . . . . 7
+%  6  . . . . O . . . . 6
+%  5  . . . O X . . . . 5
+%  4  . . . . O . . . . 4
+%  3  . . . . + . . . . 3
+%  2  . . . . . . . . . 2
+%  1  . . . . . . . . . 1
+%     A B C D E F G H J
+true.
+
+% Analyze the position
+?- analyze_position.
+% === TESUGI Position Analysis ===
+% 
+%     A B C D E F G H J
+%  9  . . . . . . . . . 9
+%  8  . . . . . . . . . 8
+%  7  . . . . . . . . . 7
+%  6  . . . . O . . . . 6
+%  5  . . . O X . . . . 5
+%  4  . . . . O . . . . 4
+%  3  . . . . + . . . . 3
+%  2  . . . . . . . . . 2
+%  1  . . . . . . . . . 1
+%     A B C D E F G H J
+% 
+% Found concepts:
+%   - ATARI: black group at (5,5) with liberty at (6,5)
+true.
+
+% Query for all groups in atari
+?- find_all_ataris(Ataris).
+Ataris = [atari(black, [(5, 5)], (6, 5))].
+
+% Check liberties of the black group
+?- group_at(5, 5, black, Group), liberties(Group, Libs).
+Group = [(5, 5)],
+Libs = [(6, 5)].
+
+% ============================================================
+% EXAMPLE 2: TIGER'S MOUTH PATTERN
+% ============================================================
+
+?- init_board(9).
+true.
+
+% Create a tiger's mouth shape
+?- place_stone(black, 5, 5).
+true.
+
+?- place_stone(black, 6, 5).
+true.
+
+?- place_stone(black, 5, 6).
+true.
+
+?- print_board.
+% 
+%     A B C D E F G H J
+%  9  . . . . . . . . . 9
+%  8  . . . . . . . . . 8
+%  7  . . . . . . . . . 7
+%  6  . . . . X . . . . 6
+%  5  . . . . X X . . . 5
+%  4  . . . . . . . . . 4
+%  3  . . . . + . . . . 3
+%  2  . . . . . . . . . 2
+%  1  . . . . . . . . . 1
+%     A B C D E F G H J
+true.
+
+?- analyze_position.
+% === TESUGI Position Analysis ===
+% 
+% [board display]
+% 
+% Found concepts:
+%   - TIGER'S MOUTH: black at (5,5) threatens (6,6)
+%   - TIGER'S MOUTH: black at (5,6) threatens (6,6)
+%   - TIGER'S MOUTH: black at (6,5) threatens (6,6)
+true.
+
+% ============================================================
+% EXAMPLE 3: LOADING AND ANALYZING SGF FILES
+% ============================================================
+
+% Load an SGF file to the final position
+?- load_sgf('examples/game1.sgf').
+true.
+
+% Analyze the final position
+?- analyze_position.
+% === TESUGI Position Analysis ===
+% 
+% [19x19 board display with game position]
+% 
+% To play: white
+% Black captured: 3
+% White captured: 1
+% 
+% Found concepts:
+%   - ATARI: white group at (15,4) with liberty at (16,4)
+%   - CUTTING POINT: black vulnerable at (10,10)
+%   - LADDER: black group at (3,3) in ne ladder
+true.
+
+% Load to a specific move number
+?- load_sgf('examples/game1.sgf', 50).
+true.
+
+?- analyze_position.
+% === TESUGI Position Analysis ===
+% 
+% [board at move 50]
+% 
+% Found concepts:
+%   - DOUBLE ATARI: black can play at (7,8)
+true.
+
+% ============================================================
+% EXAMPLE 4: QUERYING SPECIFIC CONCEPTS
+% ============================================================
+
+% Find all concepts in current position
+?- find_concepts(Concepts).
+Concepts = [
+    atari(white, [(15,4), (15,5)], (16,4)),
+    cutting_point(black, (10,10)),
+    tigers_mouth(8, 7, black, (9,8))
+].
+
+% Find only atari situations
+?- findall(A, atari(_, _, A), Ataris).
+Ataris = [(16,4), (3,12)].
+
+% Check if a specific group is in atari
+?- group_at(15, 4, white, Group), in_atari(Group).
+Group = [(15, 4), (15, 5)],
+true.
+
+% Get explanation of a concept
+?- explain_concept(atari, Explanation).
+Explanation = 'Atari: A group with only one liberty. The opponent can capture it on the next move.'.
+
+?- explain_concept(ladder, Explanation).
+Explanation = 'Ladder (Shicho): A capturing sequence where the attacker chases a group diagonally across the board.'.
+
+% ============================================================
+% EXAMPLE 5: GROUP ANALYSIS
+% ============================================================
+
+?- init_board(9).
+true.
+
+% Create a larger group
+?- place_stone(black, 4, 4).
+true.
+
+?- place_stone(black, 5, 4).
+true.
+
+?- place_stone(black, 4, 5).
+true.
+
+?- place_stone(black, 5, 5).
+true.
+
+% Find the group
+?- group_at(4, 4, black, Group).
+Group = [(4, 4), (5, 4), (4, 5), (5, 5)].
+
+% Count its liberties
+?- group_at(4, 4, black, Group), liberty_count(Group, Count).
+Group = [(4, 4), (5, 4), (4, 5), (5, 5)],
+Count = 8.
+
+% Show all groups on the board
+?- print_groups.
+% black group at [(4,4),(5,4),(4,5),(5,5)]: 8 liberties
+true.
+
+% Get all groups of a specific color
+?- all_groups(black, Groups).
+Groups = [[(4, 4), (5, 4), (4, 5), (5, 5)]].
+
+% ============================================================
+% EXAMPLE 6: RUNNING EXAMPLE POSITIONS
+% ============================================================
+
+% Load the examples module
+?- use_module('examples/example_positions').
+true.
+
+% Run the atari example
+?- example_atari.
+% === Example: Atari ===
+% 
+% [board display]
+% 
+% Found concepts:
+%   - ATARI: black group at (5,5) with liberty at (6,5)
+true.
+
+% Run the ladder example
+?- example_ladder.
+% === Example: Ladder ===
+% 
+% [board display]
+% 
+% Found concepts:
+%   - ATARI: black group at (3,3) with liberty at (4,4)
+%   - LADDER: black group at (3,3) in ne ladder
+true.
+
+% Run all examples
+?- run_examples.
+% [Runs all example positions with analysis]
+true.
+
+% ============================================================
+% EXAMPLE 7: MAKING MOVES AND CAPTURES
+% ============================================================
+
+?- init_board(9).
+true.
+
+% Set up a capture situation
+?- place_stone(black, 5, 5).
+true.
+
+?- place_stone(white, 5, 6).
+true.
+
+?- place_stone(white, 5, 4).
+true.
+
+?- place_stone(white, 4, 5).
+true.
+
+% Now capture the black stone
+?- make_move(white, 6, 5).
+true.
+
+?- print_board.
+% 
+%     A B C D E F G H J
+%  9  . . . . . . . . . 9
+%  8  . . . . . . . . . 8
+%  7  . . . . . . . . . 7
+%  6  . . . . O . . . . 6
+%  5  . . . O . O . . . 5
+%  4  . . . . O . . . . 4
+%  3  . . . . + . . . . 3
+%  2  . . . . . . . . . 2
+%  1  . . . . . . . . . 1
+%     A B C D E F G H J
+% 
+% (Note: black stone at (5,5) has been captured)
+true.
+
+% Check capture count
+?- captured_count(black, Count).
+Count = 1.
+
+% ============================================================
+% EXAMPLE 8: POSITION SUMMARY FOR LLM INTEGRATION
+% ============================================================
+
+?- load_sgf('examples/game1.sgf', 75).
+true.
+
+% Generate a structured summary for LLM consumption
+?- position_summary(Summary).
+Summary = 'Position: 45 black stones in 8 groups, 43 white stones in 7 groups. Concepts: [atari(white,[(15,4),(15,5)],(16,4)),cutting_point(black,(10,10)),tigers_mouth(8,7,black,(9,8))]'.
+
+% This summary can be passed to an LLM for natural language analysis:
+% "The position has 45 black stones organized into 8 groups and 43 white 
+%  stones in 7 groups. Key tactical features include: a white group at 
+%  (15,4) in atari with only one liberty at (16,4), a cutting point for 
+%  black at (10,10) that white could exploit, and a tiger's mouth shape 
+%  by black at (8,7) threatening (9,8)."
+
+% ============================================================
+% EXAMPLE 9: TESTING SPECIFIC TACTICAL PATTERNS
+% ============================================================
+
+% Test bamboo joint recognition
+?- init_board(9).
+true.
+
+?- place_stone(black, 4, 4).
+true.
+
+?- place_stone(black, 5, 5).
+true.
+
+?- bamboo_joint(4, 4, 5, 5, black).
+true.
+
+% Test double atari
+?- init_board(9).
+true.
+
+?- place_stone(white, 3, 3).
+true.
+
+?- place_stone(black, 2, 3).
+true.
+
+?- place_stone(black, 3, 2).
+true.
+
+?- place_stone(white, 5, 3).
+true.
+
+?- place_stone(black, 6, 3).
+true.
+
+?- place_stone(black, 5, 2).
+true.
+
+% Check if (4,3) creates double atari
+?- double_atari(black, (4, 3), G1, G2).
+G1 = [(3, 3)],
+G2 = [(5, 3)].
+
+% ============================================================
+% EXAMPLE 10: INTERACTIVE ANALYSIS WORKFLOW
+% ============================================================
+
+% Typical workflow for studying a game:
+
+% 1. Load the game
+?- load_sgf('my_game.sgf').
+true.
+
+% 2. View the position
+?- print_position.
+% [displays board with game info]
+true.
+
+% 3. Analyze for concepts
+?- analyze_position.
+% [shows tactical concepts found]
+true.
+
+% 4. Query specific aspects
+?- all_groups(black, BlackGroups), 
+   maplist(liberty_count, BlackGroups, LibCounts).
+BlackGroups = [Group1, Group2, Group3],
+LibCounts = [5, 3, 8].
+
+% 5. Check for weak groups (few liberties)
+?- all_groups(black, Groups),
+   member(Group, Groups),
+   liberty_count(Group, Count),
+   Count =< 3.
+Group = [(10, 10), (10, 11)],
+Count = 3.
+
+% 6. Generate summary for discussion with LLM
+?- position_summary(Summary).
+Summary = '...'.
+
+% ============================================================
+% NOTES ON USAGE
+% ============================================================
+
+% - The system is designed for position analysis, not strong play
+% - Concepts are recognized based on formal definitions from Go literature
+% - SGF files can be loaded from Sensei's Library, game archives, or created manually
+% - The analysis output is structured for both human reading and LLM processing
+% - Use print_board/0 for ASCII visualization
+% - Use analyze_position/0 for comprehensive tactical analysis
+% - Use find_concepts/1 to get structured concept data for programmatic use
+% - The system integrates with FRDCSA's broader knowledge representation infrastructure
+
+% ============================================================
+% END OF SAMPLE RUN
+% ============================================================
